@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+model User {
+  id       Int       @id @default(autoincrement())
+  email    String    @unique
+  name     String
+  password String
+  role     Role      @default(STUDENT) // Всі нові юзери за замовчуванням студенти
+  bookings Booking[]
+}
+
+model Resource {
+  id          Int       @id @default(autoincrement())
+  name        String    // Наприклад: "Аудиторія 404"
+  isAvailable Boolean   @default(true)
+  bookings    Booking[]
+}
+
+model Booking {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  resourceId Int
+  startTime  DateTime
+  endTime    DateTime
+
+  user       User     @relation(fields: [userId], references: [id])
+  resource   Resource @relation(fields: [resourceId], references: [id])
+}
